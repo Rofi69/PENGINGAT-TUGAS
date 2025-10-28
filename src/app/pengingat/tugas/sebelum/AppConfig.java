@@ -1,7 +1,6 @@
 package app.pengingat.tugas.sebelum;
 /**
  * Kelas utilitas untuk menyimpan konstanta (magic numbers) aplikasi.
- * Ini membantu menghindari penulisan angka secara langsung di dalam kode (code smell).
  */
 public class AppConfig {
     // Pengaturan window utama

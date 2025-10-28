@@ -23,6 +23,9 @@ public class TugasView {
     private ComboBox<String> inputJam;
     private ComboBox<String> inputMenit;
     private Button tombolTambah;
+    private Button tombolEdit;    // <-- BARU
+    private Button tombolHapus;   // <-- BARU
+    private Button tombolBatal;   // <-- BARU
 
     /**
      * Konstruktor untuk TugasView.
@@ -43,13 +46,11 @@ public class TugasView {
 
     /**
      * Method helper privat untuk membuat dan mengonfigurasi TableView.
-     * @return TableView yang sudah dikonfigurasi penuh.
      */
     private TableView<Tugas> createTabelTugas() {
         TableView<Tugas> tabel = new TableView<>();
         tabel.setEditable(true);
 
-        // --- Konfigurasi Kolom ---
         TableColumn<Tugas, Boolean> kolomSelesai = new TableColumn<>("Selesai");
         kolomSelesai.setPrefWidth(AppConfig.KOLOM_SELESAI_WIDTH);
         kolomSelesai.setCellValueFactory(cellData -> cellData.getValue().selesaiProperty());
@@ -73,7 +74,6 @@ public class TugasView {
 
         tabel.getColumns().addAll(kolomSelesai, kolomMatkul, kolomDeskripsi, kolomTanggal, kolomWaktu, kolomSisaWaktu);
 
-        // Logika pewarnaan baris (RowFactory) ada di View karena ini murni presentasi visual.
         tabel.setRowFactory(tv -> new TableRow<Tugas>() {
             private final ChangeListener<Boolean> selesaiListener = (obs, wasSelesai, isSelesai) -> updateRowStyle(isSelesai);
 
@@ -100,7 +100,6 @@ public class TugasView {
 
     /**
      * Method helper privat untuk membuat form input tugas baru.
-     * @return GridPane yang berisi form.
      */
     private GridPane createInputForm() {
         GridPane form = new GridPane();
@@ -120,20 +119,35 @@ public class TugasView {
         inputMenit = new ComboBox<>();
         for (int i = 0; i < 60; i++) inputMenit.getItems().add(String.format("%02d", i));
         inputMenit.setPromptText("Menit");
+
+        // --- MODIFIKASI TOMBOL ---
         tombolTambah = new Button("Tambah Tugas");
+        tombolTambah.setMaxWidth(Double.MAX_VALUE);
+
+        tombolEdit = new Button("Edit Tugas Terpilih");
+        tombolEdit.setMaxWidth(Double.MAX_VALUE);
+
+        tombolHapus = new Button("Hapus Tugas Terpilih");
+        tombolHapus.setMaxWidth(Double.MAX_VALUE);
+
+        tombolBatal = new Button("Batal Edit");
+        tombolBatal.setMaxWidth(Double.MAX_VALUE);
+        tombolBatal.setVisible(false); // Sembunyikan di awal
+
+        VBox tombolLayout = new VBox(5, tombolTambah, tombolBatal, tombolEdit, tombolHapus);
+        // --- AKHIR MODIFIKASI TOMBOL ---
 
         form.add(new Label("Mata Kuliah:"), 0, 0); form.add(inputMatkul, 1, 0);
         form.add(new Label("Deskripsi:"), 0, 1); form.add(inputDeskripsi, 1, 1);
         form.add(new Label("Tanggal:"), 0, 2); form.add(inputTanggal, 1, 2);
         form.add(new Label("Waktu:"), 0, 3);
         form.add(new HBox(5, inputJam, new Label(":"), inputMenit), 1, 3);
-        form.add(tombolTambah, 1, 4);
+        form.add(tombolLayout, 1, 4); // Tambahkan layout tombol
 
         return form;
     }
 
     // --- Kumpulan Getter untuk Komponen UI ---
-    // Diperlukan agar Controller dapat mengakses dan memasang event handler.
 
     public VBox getRootLayout() { return rootLayout; }
     public TableView<Tugas> getTabelTugas() { return tabelTugas; }
@@ -143,4 +157,20 @@ public class TugasView {
     public ComboBox<String> getInputJam() { return inputJam; }
     public ComboBox<String> getInputMenit() { return inputMenit; }
     public Button getTombolTambah() { return tombolTambah; }
+
+    // --- Getter BARU ---
+    public Button getTombolEdit() { return tombolEdit; }
+    public Button getTombolHapus() { return tombolHapus; }
+    public Button getTombolBatal() { return tombolBatal; }
+
+    /**
+     * Helper method untuk membersihkan semua input di form.
+     */
+    public void clearFormInputs() {
+        inputMatkul.clear();
+        inputDeskripsi.clear();
+        inputTanggal.setValue(null);
+        inputJam.setValue(null);
+        inputMenit.setValue(null);
+    }
 }

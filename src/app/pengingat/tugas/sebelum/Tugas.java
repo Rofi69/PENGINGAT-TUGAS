@@ -16,7 +16,6 @@ import java.time.format.DateTimeFormatter;
  */
 public class Tugas {
 
-    // Menggunakan JavaFX Properties untuk data binding dengan View
     private final StringProperty mataKuliah;
     private final StringProperty deskripsiTugas;
     private final BooleanProperty selesai;
@@ -32,24 +31,17 @@ public class Tugas {
 
     /**
      * Konstruktor untuk membuat objek Tugas baru.
-     *
-     * @param mataKuliah     Nama mata kuliah.
-     * @param deskripsiTugas Deskripsi singkat tugas.
-     * @param tanggal        Tanggal tenggat waktu.
-     * @param waktu          Waktu tenggat waktu.
      */
     public Tugas(String mataKuliah, String deskripsiTugas, LocalDate tanggal, LocalTime waktu) {
         this.mataKuliah = new SimpleStringProperty(mataKuliah);
         this.deskripsiTugas = new SimpleStringProperty(deskripsiTugas);
         this.deadline = LocalDateTime.of(tanggal, waktu);
         this.selesai = new SimpleBooleanProperty(false);
-        this.sisaWaktu = new SimpleStringProperty(""); // Diinisialisasi kosong
+        this.sisaWaktu = new SimpleStringProperty("");
     }
 
     /**
-     * Menghitung sisa waktu antara sekarang dan tenggat waktu,
-     * lalu memperbarui properti sisaWaktu.
-     * Dipanggil oleh Timeline di Controller.
+     * Menghitung sisa waktu antara sekarang dan tenggat waktu.
      */
     public void updateSisaWaktu() {
         Duration durasi = Duration.between(LocalDateTime.now(), deadline);
@@ -65,7 +57,6 @@ public class Tugas {
     }
 
     // --- Kumpulan Getter dan Property Getter ---
-    // (JavaDoc standar untuk getter biasanya opsional, tetapi ini untuk kelengkapan)
 
     public String getMataKuliah() { return mataKuliah.get(); }
     public StringProperty mataKuliahProperty() { return mataKuliah; }
@@ -73,18 +64,9 @@ public class Tugas {
     public String getDeskripsiTugas() { return deskripsiTugas.get(); }
     public StringProperty deskripsiTugasProperty() { return deskripsiTugas; }
 
-    /**
-     * Mengembalikan tanggal tenggat waktu yang sudah diformat.
-     * @return String tanggal (misal: "15 Oktober 2025")
-     */
     public String getTanggalDeadlineFormatted() {
         return deadline.format(DateTimeFormatter.ofPattern("dd MMMM yyyy"));
     }
-
-    /**
-     * Mengembalikan waktu tenggat waktu yang sudah diformat.
-     * @return String waktu (misal: "05:50")
-     */
     public String getWaktuDeadlineFormatted() {
         return deadline.format(DateTimeFormatter.ofPattern("HH:mm"));
     }
@@ -94,4 +76,39 @@ public class Tugas {
 
     public boolean isSelesai() { return selesai.get(); }
     public BooleanProperty selesaiProperty() { return selesai; }
+
+    // --- Kumpulan Setter (Baru untuk Fitur Edit) ---
+
+    /**
+     * Mengatur mata kuliah. Dipakai oleh fitur Edit.
+     * @param mataKuliah Nama mata kuliah baru.
+     */
+    public void setMataKuliah(String mataKuliah) {
+        this.mataKuliah.set(mataKuliah);
+    }
+
+    /**
+     * Mengatur deskripsi tugas. Dipakai oleh fitur Edit.
+     * @param deskripsiTugas Deskripsi tugas baru.
+     */
+    public void setDeskripsiTugas(String deskripsiTugas) {
+        this.deskripsiTugas.set(deskripsiTugas);
+    }
+
+    /**
+     * Mengatur tenggat waktu. Dipakai oleh fitur Edit.
+     * @param deadline Waktu tenggat baru.
+     */
+    public void setDeadline(LocalDateTime deadline) {
+        this.deadline = deadline;
+        this.statusNotifikasi = NotifStatus.BELUM; // Reset status notifikasi
+    }
+
+    /**
+     * Mengatur status selesai. Dipakai oleh fitur Edit dan Load.
+     * @param selesai Status selesai baru.
+     */
+    public void setSelesai(boolean selesai) {
+        this.selesai.set(selesai);
+    }
 }
